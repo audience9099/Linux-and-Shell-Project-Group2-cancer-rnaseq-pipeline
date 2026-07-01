@@ -1,0 +1,79 @@
+# LUAD RNA-seq pipeline config
+# Dataset: PRJNA257515, 4 tumor-normal pairs
+
+# --- SRA samples ---
+samples:
+  patient_01_T: SRR1552474
+  patient_01_N: SRR1552475
+  patient_02_T: SRR1552476
+  patient_02_N: SRR1552477
+  patient_03_T: SRR1552478
+  patient_03_N: SRR1552479
+  patient_04_T: SRR1552480
+  patient_04_N: SRR1552481
+
+# Grouping for DESeq2
+groups:
+  tumor:
+    - patient_01_T
+    - patient_02_T
+    - patient_03_T
+    - patient_04_T
+  normal:
+    - patient_01_N
+    - patient_02_N
+    - patient_03_N
+    - patient_04_N
+
+# Contrast: tumor vs normal
+contrast:
+  name: "Tumor_vs_Normal"
+  numerator: "tumor"
+  denominator: "normal"
+
+# --- Reference genome (GRCh38, GENCODE v44) ---
+reference:
+  species: "Homo_sapiens"
+  assembly: "GRCh38"
+  genome_url: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_44/GRCh38.primary_assembly.genome.fa.gz"
+  annotation_url: "ftp://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_44/gencode.v44.annotation.gtf.gz"
+  genome_fa: "reference/GRCh38.primary_assembly.genome.fa"
+  annotation_gtf: "reference/gencode.v44.annotation.gtf"
+  star_index: "reference/star_index/"
+
+# --- Tool settings ---
+# fastp trimming
+fastp:
+  qualified_quality_phred: 20
+  unqualified_percent_limit: 40
+  min_length: 36
+  threads: 4
+
+# STAR alignment
+star:
+  threads: 8
+  outFilterMultimapNmax: 10
+  outFilterMismatchNmax: 3
+  outFilterType: "BySJout"
+  alignSJoverhangMin: 8
+  alignSJDBoverhangMin: 1
+
+# featureCounts
+featurecounts:
+  threads: 4
+  strand_specific: 0  # 0=unstranded, 1=stranded, 2=reverse
+  feature_type: "exon"
+  attribute_type: "gene_id"
+  min_mapq: 10
+
+# --- DESeq2 cutoffs ---
+deseq2:
+  pvalue_cutoff: 0.05
+  log2fc_cutoff: 1.0
+  batch_correction: false
+
+# --- Enrichment ---
+enrichment:
+  pvalue_cutoff: 0.05
+  qvalue_cutoff: 0.2
+  organism_db: "org.Hs.eg.db"
